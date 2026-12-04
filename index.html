@@ -1,0 +1,982 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#7654a8">
+<title>خُطوتك | مساعدك الدراسي</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<style>
+:root {
+ --purple:#7654a8;
+ --purple2:#a58acb;
+ --light:#f6f2fb;
+ --ink:#302642;
+ --white:#fff;
+ --pink:#eee4fa;
+ --muted:#887d96;
+ --border:#e9e0f1;
+}
+
+* { box-sizing:border-box; }
+
+body {
+ margin:0;
+ font-family:Arial,Tahoma,sans-serif;
+ background:linear-gradient(145deg,#f6f2fb,#eee8f7);
+ color:var(--ink);
+ min-height:100vh;
+}
+
+header {
+ background:linear-gradient(120deg,var(--purple),#9274bc);
+ color:white;
+ text-align:center;
+ padding:22px 15px;
+}
+
+header h1 { margin:0 0 8px; }
+
+header p { margin:0; }
+
+main {
+ max-width:950px;
+ margin:auto;
+ padding:15px;
+}
+
+.page { display:none; }
+.page.active { display:block; }
+
+.welcome,.card,.item {
+ background:white;
+ border:1px solid var(--border);
+ border-radius:17px;
+ padding:17px;
+ margin:14px 0;
+ box-shadow:0 5px 18px #5b39700d;
+}
+
+.welcome { text-align:center; padding:25px; }
+
+.home-grid {
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+ gap:12px;
+}
+
+button {
+ font:inherit;
+ cursor:pointer;
+ border:0;
+ border-radius:12px;
+ padding:12px 15px;
+ margin:4px 0;
+}
+
+.tile {
+ background:white;
+ border:1px solid var(--border);
+ color:var(--ink);
+ min-height:125px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+}
+
+.emoji { font-size:28px; }
+
+.tile small,.muted {
+ color:var(--muted);
+}
+
+.primary {
+ background:var(--purple);
+ color:white;
+}
+
+.secondary {
+ background:var(--pink);
+ color:var(--purple);
+}
+
+.danger {
+ background:#ffe7e7;
+ color:#a22;
+}
+
+.back {
+ background:#e8def4;
+ color:var(--purple);
+}
+
+input,textarea,select {
+ width:100%;
+ padding:12px;
+ margin:7px 0 12px;
+ border:1px solid var(--border);
+ border-radius:10px;
+ font:inherit;
+ background:white;
+ color:var(--ink);
+}
+
+textarea {
+ min-height:110px;
+ resize:vertical;
+}
+
+label {
+ display:block;
+ font-weight:bold;
+ margin-top:10px;
+}
+
+.result {
+ white-space:pre-wrap;
+ line-height:1.8;
+ background:#faf8fd;
+ padding:13px;
+ border-radius:12px;
+ margin:10px 0;
+}
+
+.row {
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+}
+
+.row>* { flex:1; }
+
+.quiz-option {
+ display:block;
+ width:100%;
+ text-align:right;
+ background:#f5f0fa;
+ border:1px solid var(--border);
+ margin:8px 0;
+}
+
+.quiz-option.selected {
+ border:2px solid var(--purple);
+ background:var(--pink);
+}
+
+.quiz-option.good {
+ background:#d8f5df;
+ border:2px solid green;
+}
+
+.quiz-option.bad {
+ background:#ffe0e0;
+ border:2px solid red;
+}
+
+button:disabled {
+ opacity:.6;
+ cursor:not-allowed;
+}
+
+.muted { font-size:13px; }
+
+@media(max-width:500px) {
+ main { padding:10px; }
+ .row { display:block; }
+ .row button { width:100%; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h1>خُطوتك 💜</h1>
+ <p>مساعدك الدراسي لتنظيم المذاكرة والاستعداد للامتحانات</p>
+</header>
+
+<main>
+
+<!-- الرئيسية -->
+<section id="home" class="page active">
+
+ <div class="welcome">
+  <h2>أهلًا بيكي في خُطوتك 🌸</h2>
+  <p>نظمي مذاكرتك، لخصي دروسك، واستعدي لامتحاناتك بسهولة.</p>
+ </div>
+
+ <div class="home-grid">
+
+  <button class="tile" onclick="showPage('books')">
+   <span class="emoji">📚</span>
+   <strong>مكتبتي</strong>
+   <small>إضافة الكتب والملفات</small>
+  </button>
+
+  <button class="tile" onclick="showPage('summary')">
+   <span class="emoji">📝</span>
+   <strong>تلخيص الدروس</strong>
+   <small>تلخيص بالذكاء الاصطناعي</small>
+  </button>
+
+  <button class="tile" onclick="showPage('quiz')">
+   <span class="emoji">🧠</span>
+   <strong>اختبر نفسك</strong>
+   <small>اختبارات من كتبك وملخصاتك</small>
+  </button>
+
+  <button class="tile" onclick="showPage('exams')">
+   <span class="emoji">📅</span>
+   <strong>جدول الامتحانات</strong>
+   <small>تنظيم مواعيد الامتحانات</small>
+  </button>
+
+  <button class="tile" onclick="showPage('study')">
+   <span class="emoji">✏️</span>
+   <strong>جدول المذاكرة</strong>
+   <small>تنظيم المهام اليومية</small>
+  </button>
+
+  <button class="tile" onclick="showPage('about')">
+   <span class="emoji">💜</span>
+   <strong>عن خُطوتك</strong>
+   <small>عن المشروع</small>
+  </button>
+
+ </div>
+</section>
+
+<!-- المكتبة -->
+<section id="books" class="page">
+ <button class="back" onclick="goHome()">← الرئيسية</button>
+
+ <div class="card">
+  <h2>📚 مكتبتي</h2>
+
+  <label>اسم الكتاب</label>
+  <input id="bookName" placeholder="اكتبي اسم الكتاب">
+
+  <label>اختاري ملف PDF أو TXT</label>
+  <input id="bookFile" type="file" accept=".pdf,.txt">
+
+  <button class="primary" onclick="addBook()">إضافة الكتاب</button>
+ </div>
+
+ <div id="bookList"></div>
+</section>
+
+<!-- التلخيص -->
+<section id="summary" class="page">
+ <button class="back" onclick="goHome()">← الرئيسية</button>
+
+ <div class="card">
+  <h2>📝 تلخيص الدروس</h2>
+
+  <label>اختاري الكتاب</label>
+  <select id="summaryBook">
+   <option value="">اختاري كتابًا من المكتبة</option>
+  </select>
+
+  <label>تعليمات التلخيص</label>
+  <textarea id="summaryText"
+   placeholder="مثال: لخصي الفصل الأول والثاني، واستبعدي الفصل الثالث"></textarea>
+
+  <button class="primary" id="summaryBtn" onclick="makeSummary()">
+   تلخيص الجزء المحدد
+  </button>
+
+  <div id="summaryResult"></div>
+ </div>
+</section>
+
+<!-- الاختبارات -->
+<section id="quiz" class="page">
+ <button class="back" onclick="goHome()">← الرئيسية</button>
+
+ <div class="card">
+  <h2>🧠 اختبر نفسك</h2>
+
+  <label>اختاري مصدر الأسئلة</label>
+  <select id="quizSource">
+   <option value="">اختاري كتابًا أو ملخصًا</option>
+  </select>
+
+  <label>تعليمات إضافية</label>
+  <input id="quizExtra" placeholder="مثال: ركزي على التعريفات">
+
+  <button class="primary" id="quizBtn" onclick="makeQuiz()">
+   إنشاء اختبار تدريبي
+  </button>
+
+  <div id="quizResult"></div>
+ </div>
+</section>
+
+<!-- جدول الامتحانات -->
+<section id="exams" class="page">
+ <button class="back" onclick="goHome()">← الرئيسية</button>
+
+ <div class="card">
+  <h2>📅 جدول الامتحانات</h2>
+
+  <label>اسم المادة</label>
+  <input id="examName" placeholder="اسم المادة">
+
+  <label>التاريخ</label>
+  <input id="examDate" type="date">
+
+  <label>الوقت</label>
+  <input id="examTime" type="time">
+
+  <button class="primary" onclick="addExam()">إضافة الامتحان</button>
+ </div>
+
+ <div id="examList"></div>
+</section>
+
+<!-- جدول المذاكرة -->
+<section id="study" class="page">
+ <button class="back" onclick="goHome()">← الرئيسية</button>
+
+ <div class="card">
+  <h2>✏️ جدول المذاكرة</h2>
+
+  <label>المهمة</label>
+  <input id="taskName" placeholder="مثال: مذاكرة الفصل الأول">
+
+  <label>التاريخ</label>
+  <input id="taskDate" type="date">
+
+  <button class="primary" onclick="addTask()">إضافة مهمة</button>
+ </div>
+
+ <div id="taskList"></div>
+</section>
+
+<!-- عن المشروع -->
+<section id="about" class="page">
+ <button class="back" onclick="goHome()">← الرئيسية</button>
+
+ <div class="card">
+  <h2>💜 عن خُطوتك</h2>
+  <p>
+   خُطوتك مساعد دراسي يساعدك على تنظيم الكتب،
+   تلخيص الدروس، إنشاء الاختبارات، وتنظيم المذاكرة.
+  </p>
+  <p>كل خطوة صغيرة تقربك من النجاح 🌸</p>
+ </div>
+</section>
+
+</main>
+
+<script>
+'use strict';
+
+if(window.pdfjsLib) {
+ pdfjsLib.GlobalWorkerOptions.workerSrc =
+ 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+ return String(value ?? '').replace(/[&<>"']/g,c=>({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ }[c]));
+}
+
+function getData(key) {
+ try {
+  return JSON.parse(localStorage.getItem(key)||'[]');
+ } catch(e) {
+  return [];
+ }
+}
+
+function saveData(key,data) {
+ try {
+  localStorage.setItem(key,JSON.stringify(data));
+  return true;
+ } catch(e) {
+  alert('مساحة التخزين ممتلئة. استخدمي ملفًا أصغر.');
+  return false;
+ }
+}
+
+let books=getData('books');
+let exams=getData('exams');
+let tasks=getData('tasks');
+
+/* التنقل بين الصفحات */
+
+function showPage(id) {
+ const page=$(id);
+
+ if(!page) {
+  alert('الصفحة غير موجودة: '+id);
+  return;
+ }
+
+ document.querySelectorAll('.page').forEach(p=>{
+  p.classList.remove('active');
+ });
+
+ page.classList.add('active');
+
+ if(id==='books') renderBooks();
+ if(id==='summary') renderSummaryBooks();
+ if(id==='quiz') renderQuizSources();
+ if(id==='exams') renderExams();
+ if(id==='study') renderTasks();
+
+ window.scrollTo(0,0);
+}
+
+function goHome() {
+ showPage('home');
+}
+
+/* قراءة الكتب */
+
+async function extractBookText(file) {
+ if(file.name.toLowerCase().endsWith('.txt')) {
+  return await file.text();
+ }
+
+ if(!window.pdfjsLib) {
+  throw new Error('قارئ PDF غير متاح. تأكدي من الإنترنت.');
+ }
+
+ const buffer=await file.arrayBuffer();
+ const pdf=await pdfjsLib.getDocument({data:buffer}).promise;
+
+ let text='';
+
+ for(let i=1;i<=pdf.numPages;i++) {
+  const page=await pdf.getPage(i);
+  const content=await page.getTextContent();
+
+  text+=content.items.map(x=>x.str).join(' ')+'\n';
+ }
+
+ return text.trim();
+}
+
+async function addBook() {
+ const name=$('bookName').value.trim();
+ const file=$('bookFile').files[0];
+
+ if(!name) return alert('اكتبي اسم الكتاب');
+ if(!file) return alert('اختاري ملفًا');
+
+ const btn=document.querySelector('#books .primary');
+ btn.disabled=true;
+
+ try {
+  const content=await extractBookText(file);
+
+  if(!content) {
+   throw new Error('لم يتم العثور على نص داخل الملف');
+  }
+
+  const book={
+   id:Date.now(),
+   name,
+   content,
+   summary:'',
+   createdAt:new Date().toISOString()
+  };
+
+  books.push(book);
+
+  if(saveData('books',books)) {
+   $('bookName').value='';
+   $('bookFile').value='';
+   renderBooks();
+   alert('تمت إضافة الكتاب بنجاح 💜');
+  }
+
+ } catch(e) {
+  alert('تعذرت إضافة الكتاب: '+e.message);
+ } finally {
+  btn.disabled=false;
+ }
+}
+
+function renderBooks() {
+ const box=$('bookList');
+
+ if(!books.length) {
+  box.innerHTML='<div class="item">لم تتم إضافة كتب حتى الآن 📚</div>';
+  return;
+ }
+
+ box.innerHTML=books.map(book=>`
+  <div class="item">
+   <h3>📘 ${escapeHTML(book.name)}</h3>
+
+   <button class="secondary"
+    onclick="useBookForSummary(${book.id})">
+    📝 تلخيص الكتاب
+   </button>
+
+   <button class="secondary"
+    onclick="useBookForQuiz(${book.id},'book')">
+    🧠 اختبر نفسك من الكتاب
+   </button>
+
+   ${book.summary?`
+    <button class="secondary"
+     onclick="viewBookSummary(${book.id})">
+     📖 عرض الملخص
+    </button>
+
+    <button class="secondary"
+     onclick="useBookForQuiz(${book.id},'summary')">
+     🧠 اختبر نفسك من الملخص
+    </button>
+   `:''}
+
+   <button class="danger"
+    onclick="deleteBook(${book.id})">
+    حذف الكتاب
+   </button>
+  </div>
+ `).join('');
+}
+function saveSummary(bookId) {
+ const book=books.find(b=>b.id===Number(bookId));
+
+ if(!book || !book.summary) {
+  return alert('مفيش ملخص جاهز للحفظ');
+ }
+
+ book.summaryDate=new Date().toLocaleDateString('ar-EG');
+
+ if(!saveData('books',books)) {
+  return;
+ }
+
+ renderBooks();
+ renderQuizSources();
+
+ alert('تم حفظ الملخص بنجاح 💜');
+                         }
+function useBookForSummary(id) {
+ showPage('summary');
+ $('summaryBook').value=String(id);
+}
+
+function useBookForQuiz(id,type) {
+ showPage('quiz');
+ $('quizSource').value=type+':'+id;
+}
+
+function viewBookSummary(id) {
+ const book=books.find(b=>b.id===id);
+ if(book) alert(book.summary);
+}
+
+function deleteBook(id) {
+ if(!confirm('هل تريدين حذف الكتاب؟')) return;
+
+ books=books.filter(b=>b.id!==id);
+ saveData('books',books);
+ renderBooks();
+ renderSummaryBooks();
+ renderQuizSources();
+}
+
+function renderSummaryBooks() {
+ const select=$('summaryBook');
+ const old=select.value;
+
+ select.innerHTML='<option value="">اختاري كتابًا من المكتبة</option>';
+
+ books.forEach(book=>{
+  select.innerHTML+=`
+   <option value="${book.id}">${escapeHTML(book.name)}</option>
+  `;
+ });
+
+ if(books.some(b=>String(b.id)===old)) {
+  select.value=old;
+ }
+}
+
+function renderQuizSources() {
+ const select=$('quizSource');
+ const old=select.value;
+
+ select.innerHTML='<option value="">اختاري كتابًا أو ملخصًا</option>';
+
+ books.forEach(book=>{
+  select.innerHTML+=`
+   <option value="book:${book.id}">${escapeHTML(book.name)} — الكتاب</option>
+   ${book.summary?`
+    <option value="summary:${book.id}">${escapeHTML(book.name)} — الملخص</option>
+   `:''}
+  `;
+ });
+
+ if([...select.options].some(o=>o.value===old)) {
+  select.value=old;
+ }
+}
+
+/* الاتصال بالسيرفر */
+
+async function apiRequest(endpoint,payload) {
+ const response=await fetch(endpoint,{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify(payload)
+ });
+
+ let data;
+
+ try {
+  data=await response.json();
+ } catch(e) {
+  throw new Error('السيرفر لم يرجع استجابة صحيحة');
+ }
+
+ if(!response.ok) {
+  throw new Error(data.error||'حدث خطأ أثناء الاتصال');
+ }
+
+ return data;
+}
+
+/* تلخيص الكتاب */
+
+async function makeSummary() {
+ const id=Number($('summaryBook').value);
+ const book=books.find(b=>b.id===id);
+ const instructions=$('summaryText').value.trim();
+
+ if(!book) return alert('اختاري كتابًا أولًا');
+ if(!instructions) return alert('اكتبي الأجزاء المطلوب تلخيصها');
+
+ const btn=$('summaryBtn');
+ const box=$('summaryResult');
+
+ btn.disabled=true;
+ btn.textContent='جارٍ التلخيص...';
+
+ try {
+  const data=await apiRequest('/api/summarize',{
+   text:book.content,
+   instructions
+  });
+
+  if(!data.result) throw new Error('لم يتم إنشاء الملخص');
+
+  book.summary=data.result;
+  book.summaryDate=new Date().toLocaleDateString('ar-EG');
+
+  if(!saveData('books',books)) {
+   throw new Error('تعذر حفظ الملخص');
+  }
+
+  box.innerHTML=`
+   <div class="item">
+    <h3>📝 ملخص ${escapeHTML(book.name)}</h3>
+    <div class="result">${escapeHTML(data.result)}</div>
+
+    <button class="primary" onclick="saveSummary(${book.id})">
+     💾 حفظ الملخص
+    </button>
+
+    <p class="muted">الملخص محفوظ تلقائيًا أيضًا 💜</p>
+   </div>
+  `;
+     renderBooks();
+  renderQuizSources();
+ } finally {
+  btn.disabled=false;
+  btn.textContent='تلخيص الجزء المحدد';
+ }
+}
+
+/* الاختبار التفاعلي */
+
+async function makeQuiz() {
+ const source=$('quizSource').value;
+
+ if(!source) return alert('اختاري مصدر الأسئلة');
+
+ const [type,idText]=source.split(':');
+ const book=books.find(b=>b.id===Number(idText));
+
+ if(!book) return alert('المحتوى غير موجود');
+
+ const text=type==='summary'?book.summary:book.content;
+
+ if(!text) return alert('المحتوى المختار فارغ');
+
+ const btn=$('quizBtn');
+ const box=$('quizResult');
+
+ btn.disabled=true;
+ btn.textContent='جارٍ إنشاء الاختبار...';
+
+ try {
+  const data=await apiRequest('/api/quiz',{
+   text,
+   extra:$('quizExtra').value.trim()
+  });
+
+  if(!data.result?.questions?.length) {
+   throw new Error('صيغة الأسئلة غير صحيحة');
+  }
+
+  window.currentQuiz=data.result.questions;
+  window.currentQuestion=0;
+  window.quizScore=0;
+  window.selectedQuizAnswer=null;
+  window.quizAnswered=false;
+
+  showQuizQuestion();
+
+ } catch(e) {
+  box.innerHTML=`
+   <div class="item">
+    تعذر إنشاء الاختبار: ${escapeHTML(e.message)}
+   </div>
+  `;
+ } finally {
+  btn.disabled=false;
+  btn.textContent='إنشاء اختبار تدريبي';
+ }
+}
+
+function showQuizQuestion() {
+ const questions=window.currentQuiz;
+ const index=window.currentQuestion;
+ const box=$('quizResult');
+
+ if(index>=questions.length) {
+  box.innerHTML=`
+   <div class="item">
+    <h3>🎉 انتهى الاختبار!</h3>
+    <h2>درجتك: ${window.quizScore} من ${questions.length}</h2>
+    <button class="primary" onclick="makeQuiz()">إعادة الاختبار</button>
+   </div>
+  `;
+  return;
+ }
+
+ const q=questions[index];
+
+ window.quizAnswered=false;
+ window.selectedQuizAnswer=null;
+
+ box.innerHTML=`
+  <div class="item">
+   <p>السؤال ${index+1} من ${questions.length}</p>
+   <h3>${escapeHTML(q.question)}</h3>
+
+   <div id="quizOptions">
+    ${q.options.map((option,i)=>`
+     <button class="quiz-option"
+      onclick="selectQuizAnswer(${i})">
+      ${escapeHTML(option)}
+     </button>
+    `).join('')}
+   </div>
+
+   <div id="quizFeedback"></div>
+
+   <button class="primary" id="confirmQuizAnswer"
+    onclick="confirmQuizAnswer()">
+    تأكيد الإجابة
+   </button>
+
+   <button class="secondary" id="nextQuizQuestion"
+    onclick="nextQuizQuestion()" style="display:none">
+    السؤال التالي
+   </button>
+  </div>
+ `;
+}
+
+function selectQuizAnswer(index) {
+ if(window.quizAnswered) return;
+
+ window.selectedQuizAnswer=index;
+
+ document.querySelectorAll('.quiz-option').forEach((btn,i)=>{
+  btn.classList.toggle('selected',i===index);
+ });
+}
+
+function confirmQuizAnswer() {
+ if(window.selectedQuizAnswer===null) {
+  return alert('اختاري إجابة أولًا');
+ }
+
+ if(window.quizAnswered) return;
+
+ const q=window.currentQuiz[window.currentQuestion];
+ const correct=Number(q.answer);
+ const selected=window.selectedQuizAnswer;
+
+ if(!Number.isInteger(correct)||correct<0||correct>=q.options.length) {
+  return alert('الإجابة الصحيحة في السؤال غير صالحة');
+ }
+
+ const isCorrect=selected===correct;
+ window.quizAnswered=true;
+
+ if(isCorrect) window.quizScore++;
+
+ document.querySelectorAll('.quiz-option').forEach((btn,i)=>{
+  btn.disabled=true;
+
+  if(i===correct) btn.classList.add('good');
+  else if(i===selected) btn.classList.add('bad');
+ });
+
+ $('quizFeedback').innerHTML=`
+  <div class="item">
+   <h3>${isCorrect?'✅ إجابة صحيحة':'❌ إجابة غير صحيحة'}</h3>
+   <p>الإجابة الصحيحة: ${escapeHTML(q.options[correct])}</p>
+   <p>${escapeHTML(q.explanation||'')}</p>
+  </div>
+ `;
+
+ $('confirmQuizAnswer').style.display='none';
+ $('nextQuizQuestion').style.display='block';
+}
+
+function nextQuizQuestion() {
+ window.currentQuestion++;
+ showQuizQuestion();
+}
+
+/* جدول الامتحانات */
+
+function addExam() {
+ const name=$('examName').value.trim();
+ const date=$('examDate').value;
+ const time=$('examTime').value;
+
+ if(!name||!date) return alert('اكتبي اسم المادة والتاريخ');
+
+ exams.push({id:Date.now(),name,date,time});
+
+ if(saveData('exams',exams)) {
+  $('examName').value='';
+  $('examDate').value='';
+  $('examTime').value='';
+  renderExams();
+ }
+}
+
+function renderExams() {
+ const box=$('examList');
+
+ if(!exams.length) {
+  box.innerHTML='<div class="item">لم تضيفي امتحانات بعد.</div>';
+  return;
+ }
+
+ exams.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+
+ box.innerHTML=exams.map(e=>`
+  <div class="item">
+   <strong>${escapeHTML(e.name)}</strong>
+   <p>${escapeHTML(e.date)} ${escapeHTML(e.time||'')}</p>
+   <button class="danger" onclick="deleteExam(${e.id})">حذف</button>
+  </div>
+ `).join('');
+}
+
+function deleteExam(id) {
+ exams=exams.filter(e=>e.id!==id);
+ saveData('exams',exams);
+ renderExams();
+}
+
+/* جدول المذاكرة */
+
+function addTask() {
+ const name=$('taskName').value.trim();
+ const date=$('taskDate').value;
+
+ if(!name) return alert('اكتبي المهمة');
+
+ tasks.push({id:Date.now(),name,date,done:false});
+
+ if(saveData('tasks',tasks)) {
+  $('taskName').value='';
+  $('taskDate').value='';
+  renderTasks();
+ }
+}
+
+function renderTasks() {
+ const box=$('taskList');
+
+ if(!tasks.length) {
+  box.innerHTML='<div class="item">لا توجد مهام حتى الآن.</div>';
+  return;
+ }
+
+ box.innerHTML=tasks.map(t=>`
+  <div class="item">
+   <label>
+    <input type="checkbox"
+     style="width:auto"
+     ${t.done?'checked':''}
+     onchange="toggleTask(${t.id},this.checked)">
+    ${escapeHTML(t.name)}
+   </label>
+
+   <p class="muted">${escapeHTML(t.date||'بدون تاريخ')}</p>
+
+   <button class="danger" onclick="deleteTask(${t.id})">حذف</button>
+  </div>
+ `).join('');
+}
+
+function toggleTask(id,checked) {
+ const task=tasks.find(t=>t.id===id);
+ if(!task) return;
+
+ const old=task.done;
+ task.done=checked;
+
+ if(!saveData('tasks',tasks)) {
+  task.done=old;
+  renderTasks();
+ } else {
+  renderTasks();
+ }
+}
+
+function deleteTask(id) {
+ tasks=tasks.filter(t=>t.id!==id);
+ saveData('tasks',tasks);
+ renderTasks();
+}
+
+/* بدء الموقع */
+
+renderBooks();
+renderExams();
+renderTasks();
+
+</script>
+</body>
+</html>
